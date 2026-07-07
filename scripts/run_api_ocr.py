@@ -205,18 +205,21 @@ class PaddleOCRClient:
     def _download_result(
         self, jsonl_url: str, md_path: Path, json_path: Path
     ) -> dict[str, Any]:
-        """下载 JSONL 结果并保存 Markdown + JSON。
+        """下载 JSONL 结果，保存 Markdown + 图片 + JSON。
+
+        API 返回的 markdown 中图片为相对路径 (imgs/xxx.jpg)，
+        同时 images dict 提供每张图片的下载 URL。
+        图片保存到 data/images/<书名>/，src 替换为对应相对路径。
+        跳过 layout_det_res_ 开头的布局检测图片。
 
         Args:
-            jsonl_url: JSONL 下载地址
-            md_path: 输出 MD 路径
+            jsonl_url: JSONL 下载地址 (Baidu BOS 签名 URL)
+            md_path:  输出 MD 路径
             json_path: 输出 JSON 路径
 
         Returns:
-            {"md_path": Path, "json_path": Path, "pages": int}
+            {"md_path": Path, "json_path": Path, "pages": int, "images": int}
         """
-        # 注意: jsonl_url 是 Baidu BOS 签名 URL，URL 自带 ?authorization= 鉴权参数
-        # 不能用带 Authorization header 的 session，否则 BOS 返回 400
         resp = requests.get(jsonl_url, timeout=60)
         if resp.status_code != 200:
             logger.error("下载结果失败 (%s): %s", resp.status_code, resp.text[:500])
@@ -224,10 +227,21 @@ class PaddleOCRClient:
 
         lines = [line.strip() for line in resp.text.strip().split("\n") if line.strip()]
 
-        # 收集所有页的 markdown
+        book_stem = md_path.stem
+        image_dir = md_path.parent.parent / "images" / book_stem  # data/images/<书名>/
+
         all_pages: list[dict[str, Any]] = []
         md_parts: list[str] = []
         page_num = 0
+        seen_urls: set[str] = set()
+        # 图片原始路径 → 新本地文件名 映射 (用于替换 MD 中的 src)
+        src_replacements: dict[str, str] = {}
+        total_images = 0
+
+        def _should_skip(img_path: str) -> bool:
+            """过滤 layout_det_res_ 开头的布局检测图片。"""
+            name = Path(img_path).name
+            return name.startswith("layout_det_res_")
 
         for line in lines:
             page_data = json.loads(line)
@@ -237,29 +251,65 @@ class PaddleOCRClient:
             layout_results = result.get("layoutParsingResults", [])
             for res in layout_results:
                 md_text = res["markdown"]["text"]
+
+                # ── 下载图片 + 记录 src 映射 ──
+                for img_rel_path, img_url in res["markdown"]["images"].items():
+                    if _should_skip(img_rel_path):
+                        continue
+                    if img_url in seen_urls:
+                        continue
+                    seen_urls.add(img_url)
+
+                    # 本地文件名: 取原始路径最后一段 (去掉 imgs/ 前缀)
+                    local_name = Path(img_rel_path).name
+                    dest = image_dir / local_name
+
+                    try:
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        img_resp = requests.get(img_url, timeout=30)
+                        if img_resp.status_code == 200:
+                            dest.write_bytes(img_resp.content)
+                            total_images += 1
+                            # 记录: 原始 src → 新的相对路径
+                            new_src = f"../images/{book_stem}/{local_name}"
+                            src_replacements[img_rel_path] = new_src
+                            logger.debug("图片: %s → %s", img_rel_path, new_src)
+                        else:
+                            logger.warning("图片下载失败 (%s): %s", img_resp.status_code, img_rel_path)
+                    except Exception as e:
+                        logger.warning("图片下载异常: %s, %s", img_rel_path, e)
+
+                # ── 替换 MD 中的图片路径 ──
+                for old_path, new_path in src_replacements.items():
+                    md_text = md_text.replace(f'src="{old_path}"', f'src="{new_path}"')
+                    # 也处理单引号的情况
+                    md_text = md_text.replace(f"src='{old_path}'", f"src='{new_path}'")
+
                 if md_text.strip():
-                    # 添加页码分隔
                     if md_parts:
                         md_parts.append("\n\n---\n\n")
                     md_parts.append(f"<!-- 第 {page_num + 1} 页 -->\n\n")
                     md_parts.append(md_text)
+
                 page_num += 1
 
-        # 保存合并后的 Markdown
+        # 保存 Markdown (图片 src 已替换)
         md_path.parent.mkdir(parents=True, exist_ok=True)
         full_md = "".join(md_parts)
         md_path.write_text(full_md, encoding="utf-8")
         logger.info("Markdown 已保存: %s (%d 字符)", md_path, len(full_md))
 
-        # 保存原始 JSON (按页的 list 格式，与 PaddleOCR-VL 输出一致)
+        # 保存原始 JSON (不改动，保留 API 原始结构)
         json_path.parent.mkdir(parents=True, exist_ok=True)
         write_json(json_path, all_pages)
-        logger.info("JSON 已保存: %s (%d 页)", json_path, len(all_pages))
+        logger.info("JSON 已保存: %s (%d 页), 图片: %d 张 → %s",
+                     json_path, len(all_pages), total_images, image_dir)
 
         return {
             "md_path": md_path,
             "json_path": json_path,
             "pages": len(all_pages),
+            "images": total_images,
         }
 
 

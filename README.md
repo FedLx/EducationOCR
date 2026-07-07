@@ -141,7 +141,7 @@ cp .env.example .env
 ```bash
 # 步骤 1: PaddleOCR API → MD + JSON
 set PADDLEOCR_TOKEN=your_token
-python scripts/run_api_ocr.py -i data/pdf
+python scripts/run_api_ocr.py -i data/pdf -t your_token -m PaddleOCR-VL-1.6 --no-skip
 
 # 步骤 2: Markdown 后处理 (下载远程图片 → 本地链接)
 python scripts/md_postprocess.py --dir data/ocr --output data/markdown
