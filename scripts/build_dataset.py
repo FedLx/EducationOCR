@@ -124,13 +124,13 @@ class DatasetBuilder:
         """构建数据集。
 
         Args:
-            md_dir: Markdown 目录
-            json_dir: JSON 目录
+            md_dir: Markdown 目录 (默认 data/ocr/)
+            json_dir: JSON 目录 (默认 data/json/)
 
         Returns:
             数据集条目列表
         """
-        md_dir = Path(md_dir or self.cfg.paths.output_markdown)
+        md_dir = Path(md_dir or self.cfg.paths.data_ocr)
         json_dir = Path(json_dir or self.cfg.paths.data_json)
 
         md_files = find_files(md_dir, "*.md", recursive=True)

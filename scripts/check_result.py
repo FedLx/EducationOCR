@@ -184,10 +184,11 @@ class ResultChecker:
         Returns:
             检查结果 dict
         """
-        md_files = find_files(self.paths.data_markdown, "*.md")
+        md_files = find_files(self.paths.data_ocr, "*.md")
+        data_md_files = find_files(self.paths.data_markdown, "*.md")
         output_md_files = find_files(self.paths.output_markdown, "*.md")
 
-        all_md = list({f.name: f for f in md_files + output_md_files}.values())
+        all_md = list({f.name: f for f in md_files + data_md_files + output_md_files}.values())
 
         result: dict[str, Any] = {
             "status": "ok",
@@ -226,10 +227,11 @@ class ResultChecker:
         """
         pdf_stems = {f.stem for f in find_files(self.paths.data_pdf, "*.pdf")}
         json_stems = {f.stem for f in find_files(self.paths.data_json, "*.json")}
+        ocr_md_stems = {f.stem for f in find_files(self.paths.data_ocr, "*.md")}
         md_stems = {f.stem for f in find_files(self.paths.data_markdown, "*.md")}
         out_md_stems = {f.stem for f in find_files(self.paths.output_markdown, "*.md")}
 
-        all_md_stems = md_stems | out_md_stems
+        all_md_stems = ocr_md_stems | md_stems | out_md_stems
 
         result: dict[str, Any] = {
             "status": "ok",

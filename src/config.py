@@ -72,6 +72,7 @@ class PathConfig:
     # ── data ──
     data_raw: Path = field(default_factory=lambda: Path("data/raw"))
     data_pdf: Path = field(default_factory=lambda: Path("data/pdf"))
+    data_ocr: Path = field(default_factory=lambda: Path("data/ocr"))
     data_markdown: Path = field(default_factory=lambda: Path("data/markdown"))
     data_json: Path = field(default_factory=lambda: Path("data/json"))
     data_images: Path = field(default_factory=lambda: Path("data/images"))
