@@ -1,0 +1,31 @@
+# ============================================================
+# EducationOCR - 默认配置文件
+# ============================================================
+# 优先级: 环境变量 > YAML > Python 默认值
+# 复制此文件为 settings.local.yaml 进行本地覆盖
+
+# ── OCR 引擎配置 ──────────────────────────────────────────
+ocr:
+  lang: ch              # 识别语言: ch, en, ch_en
+  use_gpu: true         # 是否使用 GPU
+  gpu_id: 0             # GPU 设备 ID
+  num_workers: 4        # 并行工作线程数
+  timeout: 300          # 单文件超时 (秒)
+  show_log: false       # 是否显示 PaddleOCR 内部日志
+
+# ── 下载配置 ──────────────────────────────────────────────
+download:
+  max_workers: 8        # 最大下载线程数
+  chunk_size: 8192      # 下载块大小
+  retry_times: 3        # 重试次数
+  retry_delay: 1.0      # 基础重试延迟 (秒)
+  timeout: 30.0         # HTTP 超时 (秒)
+
+# ── Pipeline 配置 ─────────────────────────────────────────
+pipeline:
+  pdf_glob: "*.pdf"            # PDF 文件匹配模式
+  intermediate_format: json    # 中间格式: json | markdown
+  skip_existing: true          # 跳过已处理文件
+  batch_size: 10               # 批处理大小
+  max_retries: 2               # 失败重试次数
+  pdf_dpi: 300                 # PDF 转图片 DPI

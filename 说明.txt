@@ -1,0 +1,50 @@
+EducationOCR/
+│
+├── README.md                    # 项目说明
+├── requirements.txt             # Python依赖
+├── pyproject.toml               # （可选）
+├── .gitignore
+│
+├── config/                      # 配置
+│   ├── config.yaml
+│   ├── subjects.yaml
+│   └── logging.yaml
+│
+├── data/
+│   ├── raw/                     # 原始文件（永远不修改）
+│   │   ├── 小学/
+│   │   ├── 初中/
+│   │   └── 高中/
+│   │
+│   ├── pdf/                     # PDF（统一整理后）
+│   ├── images/                  # PDF拆页后的图片
+│   ├── ocr/                     # PaddleOCR原始输出
+│   ├── markdown/                # 最终Markdown
+│   ├── json/                    # JSON
+│   ├── html/                    # （可选）
+│   └── logs/
+│
+├── scripts/
+│   ├── pdf2image.py
+│   ├── run_ocr.py
+│   ├── md_postprocess.py
+│   ├── json2dataset.py
+│   ├── build_index.py
+│   └── check_result.py
+│
+├── src/
+│   ├── __init__.py
+│   ├── pipeline.py
+│   ├── downloader.py
+│   ├── markdown.py
+│   ├── parser.py
+│   ├── utils.py
+│   └── image_utils.py
+│
+├── tests/
+│
+├── docs/
+│
+└── output/
+    ├── website/
+    └── search_index/

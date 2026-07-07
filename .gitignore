@@ -1,0 +1,80 @@
+# ============================================================
+# EducationOCR - .gitignore
+# ============================================================
+
+# ── Python ─────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.manifest
+*.spec
+
+# ── 虚拟环境 ──────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env
+*.env.local
+.conda/
+.conda-tmp/
+
+# ── IDE ────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── 数据目录（大文件不进入版本控制） ─────────────────────
+data/pdf/**
+data/images/**
+data/raw/**
+data/cache/**
+data/json/**
+data/markdown/**
+
+# 但保留目录结构和 readme
+!data/pdf/.gitkeep
+!data/images/.gitkeep
+!data/raw/.gitkeep
+!data/cache/.gitkeep
+!data/json/.gitkeep
+!data/markdown/.gitkeep
+
+# ── 输出目录 ──────────────────────────────────────────────
+output/**
+
+# 但保留目录结构
+!output/markdown/.gitkeep
+!output/json/.gitkeep
+!output/images/.gitkeep
+!output/website/.gitkeep
+!output/search_index/.gitkeep
+
+# ── 日志 ───────────────────────────────────────────────────
+logs/*
+!logs/.gitkeep
+
+# ── Jupyter / Notebook ─────────────────────────────────────
+*.ipynb_checkpoints/
+
+# ── 测试覆盖率 ─────────────────────────────────────────────
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.pytest_cache/
+
+# ── 其他 ───────────────────────────────────────────────────
+*.log
+*.tmp
+*.temp
